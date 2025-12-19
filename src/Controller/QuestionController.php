@@ -40,7 +40,7 @@ final class QuestionController extends AbstractController
         }
 
         return $this->render('question/index.html.twig', [
-            'form' => $formQuestion->createView(),
+            'form' => $formQuestion,
         ]);
     }
 
@@ -67,7 +67,7 @@ final class QuestionController extends AbstractController
                 $this->addFlash('success', 'Votre réponse a bien été ajoutée');
                 return $this->redirect($request->getUri());
             }
-            $options['form'] = $commentForm->createView();
+            $options['form'] = $commentForm;
         }
         return $this->render('question/show.html.twig', $options);
     }
@@ -134,5 +134,16 @@ final class QuestionController extends AbstractController
         }
         $referer = $request->server->get('HTTP_REFERER');
         return $referer ? $this->redirect($referer) : $this->redirectToRoute('home');
+    }
+
+    #[Route('/question/search/{search}', name: 'question_search', priority: 1)]
+    public function questionSearch(QuestionRepository $questionRepository, string $search = "none"): Response
+    {
+        if ($search === "none") {
+            $questions = [];
+        } else {
+            $questions = $questionRepository->findBySearch($search);
+        }
+        return $this->json(json_encode($questions));
     }
 }

@@ -24,6 +24,7 @@ use Symfony\Component\Validator\Constraints\Length;
 use Symfony\Component\Form\Extension\Core\Type\PasswordType;
 use Symfony\Component\RateLimiter\RateLimiterFactory;
 use Symfony\Component\DependencyInjection\Attribute\Autowire;
+use App\Service\Uploader;
 
 
 final class SecurityController extends AbstractController
@@ -34,12 +35,14 @@ final class SecurityController extends AbstractController
     ) {}
 
     #[Route('/signup', name: 'signup')]
-    public function signup(UserAuthenticatorInterface $userAuthenticator, Request $request, EntityManagerInterface $em, UserPasswordHasherInterface $passwordHasher, MailerInterface $mailer): Response
+    public function signup(UserAuthenticatorInterface $userAuthenticator, Request $request, EntityManagerInterface $em, UserPasswordHasherInterface $passwordHasher, MailerInterface $mailer, Uploader $uploader): Response
     {
         $user = new User();
         $userForm = $this->createForm(UserType::class, $user);
         $userForm->handleRequest($request);
         if ($userForm->isSubmitted() && $userForm->isValid()) {
+            $picture = $userForm->get('pictureFile')->getData();
+            $user->setPicture($uploader->uploadProfileImage($picture));
             $hash = $passwordHasher->hashPassword($user, $user->getPassword());
             $user->setPassword($hash);
             $em->persist($user);
@@ -57,7 +60,7 @@ final class SecurityController extends AbstractController
 
             return $userAuthenticator->authenticateUser($user, $this->authenticator, $request);
         }
-        return $this->render('security/signup.html.twig', ['form' => $userForm->createView()]);
+        return $this->render('security/signup.html.twig', ['form' => $userForm]);
     }
 
 
@@ -126,7 +129,7 @@ final class SecurityController extends AbstractController
         }
 
         return $this->render('security/reset_password_form.html.twig', [
-            'form' => $passwordForm->createView()
+            'form' => $passwordForm
         ]);
     }
 
@@ -183,7 +186,7 @@ final class SecurityController extends AbstractController
         }
 
         return $this->render('security/reset_password_request.html.twig', [
-            'form' => $emailForm->createView()
+            'form' => $emailForm
         ]);
     }
 }
