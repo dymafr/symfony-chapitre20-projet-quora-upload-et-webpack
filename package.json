@@ -7,7 +7,7 @@
         "core-js": "^3.47.0",
         "file-loader": "^6.2.0",
         "regenerator-runtime": "^0.14.1",
-        "sass": "^1.97.0",
+        "sass": "^1.97.1",
         "sass-loader": "^16.0.6",
         "ts-loader": "^9.5.4",
         "typescript": "^5.9.3",
